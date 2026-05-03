@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expediente Banner v2.0 - Advanced Nuclear Shielding</title>
+    <style>
+        :root {
+            --bg-color: #05070a;
+            --panel-bg: #0d1117;
+            --text-main: #e6edf3;
+            --accent-green: #00ff41; /* Green Terminal */
+            --accent-blue: #58a6ff;
+            --accent-red: #ff3e3e;
+            --border-color: #30363d;
+            --glass-bg: rgba(13, 17, 23, 0.8);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', Courier, monospace; }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(0, 255, 65, 0.05) 0%, transparent 80%),
+                linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+                linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 100%, 100% 4px, 100% 100%;
+            color: var(--text-main);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        h1 { 
+            color: var(--accent-green); 
+            font-size: 2.5rem; 
+            text-shadow: 0 0 15px rgba(0, 255, 65, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 30px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 4px;
+            position: relative;
+            box-shadow: inset 0 0 20px rgba(0,0,0,1);
+        }
+
+        .panel::before {
+            content: "SYSTEM_READY";
+            position: absolute;
+            top: -10px;
+            left: 20px;
+            background: var(--bg-color);
+            padding: 0 10px;
+            color: var(--accent-green);
+            font-size: 0.7rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .panel-title {
+            color: var(--accent-green);
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+            letter-spacing: 2px;
+            border-left: 4px solid var(--accent-green);
+            padding-left: 15px;
+        }
+
+        /* SIMULADOR */
+        .simulation-viewport {
+            background: #000;
+            border: 2px solid #1a1a1a;
+            height: 350px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 60px;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .radiation-beam {
+            position: absolute;
+            left: 90px;
+            height: 10px;
+            width: 0%; 
+            background: var(--accent-green);
+            box-shadow: 0 0 30px 5px var(--accent-green);
+            z-index: 1;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 20px;
+        }
+
+        .source {
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle, var(--accent-green) 0%, transparent 70%);
+            border-radius: 50%;
+            z-index: 5;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.7; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .layer-slot {
+            width: 35px;
+            height: 220px;
+            border: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            transition: all 0.5s ease;
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(2px);
+            font-weight: bold;
+            color: rgba(255,255,255,0.2);
+        }
+
+        .alpha-active { background: #ffffff !important; color: #000 !important; box-shadow: 0 0 30px #ffffff; }
+        .beta-active { background: #58a6ff !important; color: #000 !important; box-shadow: 0 0 30px #58a6ff; }
+        .gamma-active { 
+            background: #c69026 !important; 
+            color: #000 !important; 
+            box-shadow: 0 0 40px #c69026;
+            background-image: repeating-linear-gradient(45deg, transparent, transparent 5px, rgba(0,0,0,0.3) 5px, rgba(0,0,0,0.3) 10px) !important;
+        }
+
+        /* EXPLICACIÓN DINÁMICA */
+        .info-card {
+            margin-top: 20px;
+            padding: 20px;
+            background: rgba(0, 255, 65, 0.05);
+            border: 1px solid var(--accent-green);
+            display: none;
+            animation: slideIn 0.4s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .info-card h3 { color: var(--accent-green); margin-bottom: 10px; font-size: 0.9rem; }
+        .info-card p { font-size: 0.85rem; line-height: 1.4; color: #ccc; }
+
+        /* CONTROLES */
+        .controls { display: grid; gap: 15px; margin-bottom: 25px; }
+        
+        button {
+            background: #161b22;
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 15px;
+            cursor: pointer;
+            text-align: left;
+            font-size: 0.8rem;
+            transition: 0.3s;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--accent-green);
+            color: #000;
+            border-color: var(--accent-green);
+        }
+
+        button:disabled { opacity: 0.2; cursor: not-allowed; }
+
+        .active-btn { border-left: 5px solid var(--accent-green); background: rgba(0, 255, 65, 0.1); }
+
+        .reading-panel {
+            background: #000;
+            padding: 20px;
+            border: 1px solid var(--accent-green);
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .reading-value { font-size: 3.5rem; color: var(--accent-green); text-shadow: 0 0 10px var(--accent-green); }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 0.75rem; }
+        th, td { padding: 12px; border: 1px solid var(--border-color); text-align: left; }
+        .highlight { color: var(--accent-green); }
+
+        .status-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            background: var(--accent-red);
+            color: white;
+            font-size: 0.6rem;
+            margin-bottom: 10px;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0.5; } }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>SHIELD_DYNAMICS_LAB v2.0</h1>
+        <p style="color: var(--accent-green); opacity: 0.7;">Análisis de Trayectoria de Partículas e Interacción con la Materia</p>
+    </header>
+
+    <div class="container">
+        <!-- Panel de Control Izquierdo -->
+        <div class="panel">
+            <h2 class="panel-title">CONTROL DE SECUENCIA</h2>
+            
+            <div class="controls">
+                <button id="btn-1" onclick="deployLayer(1)">[SEC_01] DESPLEGAR BARRERA CELULÓSICA (ALFA)</button>
+                <button id="btn-2" onclick="deployLayer(2)" disabled>[SEC_02] DESPLEGAR BLINDAJE METÁLICO (BETA)</button>
+                <button id="btn-3" onclick="deployLayer(3)" disabled>[SEC_03] DESPLEGAR MATRIZ GRANULAR (GAMMA)</button>
+            </div>
+
+            <div id="info-display" class="info-card">
+                <h3 id="info-title">ANÁLISIS DE IMPACTO</h3>
+                <p id="info-text">Seleccione un protocolo para iniciar la simulación.</p>
+            </div>
+
+            <table>
+                <thead>
+                    <tr><th>DATA_ID</th><th>VALOR (LUX)</th><th>ATENUACIÓN</th></tr>
+                </thead>
+                <tbody id="stats-body">
+                    <tr><td>Nivel Base</td><td class="highlight">845</td><td>0.0%</td></tr>
+                    <tr id="row-1"><td>Filtro Alfa</td><td id="val-1">-</td><td id="att-1">-</td></tr>
+                    <tr id="row-2"><td>Filtro Beta</td><td id="val-2">-</td><td id="att-2">-</td></tr>
+                    <tr id="row-3"><td>Filtro Gamma</td><td id="val-3">-</td><td id="att-3">-</td></tr>
+                </tbody>
+            </table>
+
+            <button onclick="location.reload()" style="margin-top: 20px; width: 100%; text-align: center; border-color: var(--accent-red); color: var(--accent-red);">REINICIAR NÚCLEO</button>
+        </div>
+
+        <!-- Panel de Visualización Derecho -->
+        <div class="panel">
+            <div class="status-tag">ADVERTENCIA: RADIACIÓN ACTIVA</div>
+            <h2 class="panel-title">VISUALIZACIÓN DEL TÚNEL DE PRUEBA</h2>
+            
+            <div class="simulation-viewport">
+                <div class="radiation-beam" id="beam"></div>
+                <div class="source"></div>
+                
+                <div class="layer-slot" id="slot-1">&alpha;</div>
+                <div class="layer-slot" id="slot-2">&beta;</div>
+                <div class="layer-slot" id="slot-3">&gamma;</div>
+                
+                <div style="width: 20px; height: 100px; background: #222; border-left: 4px solid var(--accent-red);"></div>
+            </div>
+
+            <div class="reading-panel">
+                <p style="font-size: 0.7rem; letter-spacing: 3px; margin-bottom: 5px; opacity: 0.6;">SENSOR DE FLUJO ELECTROMAGNÉTICO</p>
+                <div class="reading-value" id="display-lux">845 LUX</div>
+                <p id="display-att" style="color: #888;">STATUS: FLUJO NOMINAL</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const beam = document.getElementById('beam');
+        const luxTxt = document.getElementById('display-lux');
+        const attTxt = document.getElementById('display-att');
+        const infoCard = document.getElementById('info-display');
+        const infoTitle = document.getElementById('info-title');
+        const infoText = document.getElementById('info-text');
+
+        const physicsData = {
+            1: {
+                title: "ANÁLISIS: RADIACIÓN ALFA (&alpha;)",
+                text: "Las partículas alfa son núcleos de helio pesados. Debido a su gran masa y carga eléctrica positiva, interactúan fuertemente con los electrones de la materia. Una simple hoja de papel o la capa externa de la piel es suficiente para detenerlas por colisión ionizante.",
+                lux: 790,
+                att: "6.5%"
+            },
+            2: {
+                title: "ANÁLISIS: RADIACIÓN BETA (&beta;)",
+                text: "Son electrones de alta energía. Al ser más pequeños y rápidos que las partículas alfa, tienen mayor poder de penetración. Se requiere una lámina de aluminio o plástico denso para dispersar su trayectoria mediante el efecto de frenado (Bremsstrahlung).",
+                lux: 45,
+                att: "94.7%"
+            },
+            3: {
+                title: "ANÁLISIS: RADIACIÓN GAMMA (&gamma;)",
+                text: "No son partículas, sino ondas electromagnéticas (fotones) de alta frecuencia. No tienen carga, lo que les permite atravesar casi todo. Solo materiales de alta densidad atómica (plomo) o grandes grosores de arena/concreto pueden absorber estos fotones mediante el efecto fotoeléctrico y la dispersión de Compton.",
+                lux: 0,
+                att: "99.9%"
+            }
+        };
+
+        window.onload = () => {
+            beam.style.width = "calc(100% - 150px)";
+        };
+
+        function deployLayer(step) {
+            const data = physicsData[step];
+            
+            // UI Updates
+            document.getElementById(`slot-${step}`).classList.add(`${step === 1 ? 'alpha' : step === 2 ? 'beta' : 'gamma'}-active`);
+            document.getElementById(`btn-${step}`).classList.add('active-btn');
+            document.getElementById(`btn-${step}`).disabled = true;
+            if(step < 3) document.getElementById(`btn-${step + 1}`).disabled = false;
+
+            // Table Updates
+            document.getElementById(`val-${step}`).innerText = data.lux;
+            document.getElementById(`att-${step}`).innerText = data.att;
+            document.getElementById(`row-${step}`).style.color = "var(--accent-green)";
+
+            // Explanation Updates
+            infoCard.style.display = "block";
+            infoTitle.innerText = data.title;
+            infoText.innerText = data.text;
+
+            // Visual Simulation Updates
+            if(step === 1) {
+                beam.style.opacity = "0.7";
+                luxTxt.innerText = "790 LUX";
+                attTxt.innerText = "STATUS: ATENUACIÓN LEVE";
+            } 
+            else if(step === 2) {
+                beam.style.height = "4px";
+                beam.style.opacity = "0.4";
+                beam.style.boxShadow = "0 0 20px #58a6ff";
+                beam.style.background = "#58a6ff";
+                luxTxt.innerText = "45 LUX";
+                attTxt.innerText = "STATUS: DISPERSIÓN ALTA";
+            }
+            else if(step === 3) {
+                beam.style.width = "72%"; // Choque visual con el bloque gamma
+                beam.style.opacity = "0.05";
+                luxTxt.innerText = "0 LUX";
+                luxTxt.style.color = "var(--accent-red)";
+                attTxt.innerText = "STATUS: BLOQUEO CRÍTICO ALCANZADO";
+                attTxt.style.color = "var(--accent-red)";
+            }
+        }
+    </script>
+</body>
+</html>
